@@ -1,10 +1,33 @@
+"use client"
+
+import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { QrCode } from "lucide-react"
-import { buttonVariants } from "@/components/ui/button"
-import { Input, Label } from "@/components/form"
+import { Button } from "@/components/ui/button"
+import { Input, Label, Select } from "@/components/form"
 import { GoogleButton } from "@/components/google-button"
+import { useAuth } from "@/lib/auth"
+import type { Role } from "@/lib/data"
+
+const ROLES: Role[] = ["Admin", "Technician", "User"]
 
 export default function SignupPage() {
+  const router = useRouter()
+  const { signup } = useAuth()
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [role, setRole] = useState<Role>("User")
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    // TODO: Replace with Firebase Authentication (createUserWithEmailAndPassword)
+    if (!name || !email) return
+    signup(name, email, role)
+    router.push("/dashboard")
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-10">
       <div className="w-full max-w-sm">
@@ -21,23 +44,52 @@ export default function SignupPage() {
             Start tracking assets and maintenance in minutes.
           </p>
 
-          {/* TODO: Wire this form to Firebase Authentication (create user) */}
-          <form className="mt-6 flex flex-col gap-4">
+          <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
             <div>
               <Label htmlFor="name">Full name</Label>
-              <Input id="name" type="text" placeholder="Alex Morgan" />
+              <Input
+                id="name"
+                type="text"
+                placeholder="Alex Morgan"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
             </div>
             <div>
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="you@company.com" />
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
             </div>
             <div>
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" placeholder="••••••••" />
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </div>
-            <Link href="/dashboard" className={buttonVariants({ className: "h-10 w-full" })}>
+            <div>
+              <Label htmlFor="role">Account type</Label>
+              <Select id="role" value={role} onChange={(e) => setRole(e.target.value as Role)}>
+                {ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <Button type="submit" className="h-10 w-full">
               Create account
-            </Link>
+            </Button>
           </form>
 
           <div className="my-5 flex items-center gap-3">
@@ -47,7 +99,13 @@ export default function SignupPage() {
           </div>
 
           {/* TODO: Wire to Firebase Google Auth provider */}
-          <GoogleButton label="Sign up with Google" />
+          <GoogleButton
+            label="Sign up with Google"
+            onClick={() => {
+              signup("Demo User", "demo.user@company.com", role)
+              router.push("/dashboard")
+            }}
+          />
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?{" "}

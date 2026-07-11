@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button"
 
-export function GoogleButton({ label }: { label: string }) {
+export function GoogleButton({ label, onClick }: { label: string; onClick?: () => void }) {
   return (
-    <Button variant="outline" className="h-10 w-full gap-2">
+    <Button type="button" variant="outline" className="h-10 w-full gap-2" onClick={onClick}>
       <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
         <path
           fill="#4285F4"

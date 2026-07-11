@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   LayoutDashboard,
   Boxes,
@@ -16,15 +16,16 @@ import {
   QrCode,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { currentUser } from "@/lib/data"
+import { useAuth } from "@/lib/auth"
+import type { Role } from "@/lib/data"
 
-const nav = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Assets", href: "/assets", icon: Boxes },
-  { label: "Issues", href: "/issues", icon: AlertTriangle },
-  { label: "Maintenance", href: "/maintenance", icon: Wrench },
-  { label: "Users & Roles", href: "/admin", icon: ShieldCheck },
-  { label: "Profile", href: "/profile", icon: UserCog },
+const nav: { label: string; href: string; icon: typeof LayoutDashboard; roles: Role[] }[] = [
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["Admin", "Technician", "User"] },
+  { label: "Assets", href: "/assets", icon: Boxes, roles: ["Admin", "Technician", "User"] },
+  { label: "Issues", href: "/issues", icon: AlertTriangle, roles: ["Admin", "Technician", "User"] },
+  { label: "Maintenance", href: "/maintenance", icon: Wrench, roles: ["Admin", "Technician"] },
+  { label: "Users & Roles", href: "/admin", icon: ShieldCheck, roles: ["Admin"] },
+  { label: "Profile", href: "/profile", icon: UserCog, roles: ["Admin", "Technician", "User"] },
 ]
 
 function Initials({ name }: { name: string }) {
@@ -42,7 +43,23 @@ function Initials({ name }: { name: string }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
+  const { user, ready } = useAuth()
   const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (ready && !user) router.replace("/login")
+  }, [ready, user, router])
+
+  if (!ready || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-muted/30">
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      </div>
+    )
+  }
+
+  const items = nav.filter((item) => item.roles.includes(user.role))
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -60,7 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="text-lg font-bold text-sidebar-foreground">MaintainIQ</span>
         </div>
         <nav className="flex flex-col gap-1 p-4">
-          {nav.map((item) => {
+          {items.map((item) => {
             const active = pathname === item.href || pathname.startsWith(item.href + "/")
             const Icon = item.icon
             return (
@@ -113,10 +130,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
             <Link href="/profile" className="flex items-center gap-2">
               <div className="hidden text-right sm:block">
-                <p className="text-sm font-medium text-foreground">{currentUser.name}</p>
-                <p className="text-xs text-muted-foreground">{currentUser.role}</p>
+                <p className="text-sm font-medium text-foreground">{user.name}</p>
+                <p className="text-xs text-muted-foreground">{user.role}</p>
               </div>
-              <Initials name={currentUser.name} />
+              <Initials name={user.name} />
             </Link>
           </div>
         </header>

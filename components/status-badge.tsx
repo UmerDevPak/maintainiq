@@ -19,6 +19,17 @@ const styles: Record<string, string> = {
   Active: "bg-green-100 text-green-700",
   Invited: "bg-blue-100 text-blue-700",
   Suspended: "bg-red-100 text-red-700",
+  // roles
+  Admin: "bg-blue-100 text-blue-700",
+  Technician: "bg-teal-100 text-teal-700",
+  User: "bg-slate-100 text-slate-700",
+  // maintenance status
+  Scheduled: "bg-blue-100 text-blue-700",
+  Completed: "bg-green-100 text-green-700",
+  // maintenance type
+  Preventive: "bg-teal-100 text-teal-700",
+  Corrective: "bg-orange-100 text-orange-700",
+  Inspection: "bg-slate-100 text-slate-700",
 }
 
 export function StatusBadge({ value }: { value: string }) {

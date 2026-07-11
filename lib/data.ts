@@ -4,7 +4,7 @@
 export type AssetStatus = "Operational" | "Under Maintenance" | "Issue" | "Retired"
 export type Priority = "Low" | "Medium" | "High" | "Critical"
 export type IssueStatus = "Open" | "In Progress" | "Resolved"
-export type Role = "Admin" | "Manager" | "Technician" | "Viewer"
+export type Role = "Admin" | "Technician" | "User"
 
 export type Asset = {
   id: string
@@ -56,23 +56,31 @@ export const issues: Issue[] = [
 
 export const users: User[] = [
   { id: "u1", name: "Alex Morgan", email: "alex@maintainiq.app", role: "Admin", status: "Active" },
-  { id: "u2", name: "Sara Khan", email: "sara@maintainiq.app", role: "Manager", status: "Active" },
+  { id: "u2", name: "Sara Khan", email: "sara@maintainiq.app", role: "Technician", status: "Active" },
   { id: "u3", name: "James Lee", email: "james@maintainiq.app", role: "Technician", status: "Active" },
   { id: "u4", name: "Mia Torres", email: "mia@maintainiq.app", role: "Technician", status: "Invited" },
-  { id: "u5", name: "Chris Doe", email: "chris@maintainiq.app", role: "Viewer", status: "Suspended" },
+  { id: "u5", name: "Chris Doe", email: "chris@maintainiq.app", role: "User", status: "Suspended" },
 ]
 
-export const roles: { role: Role; description: string; members: number; permissions: string[] }[] = [
-  { role: "Admin", description: "Full access to all settings, users, and data.", members: 1, permissions: ["Manage users", "Manage roles", "Manage assets", "View reports"] },
-  { role: "Manager", description: "Manage assets, issues, and maintenance schedules.", members: 1, permissions: ["Manage assets", "Assign issues", "View reports"] },
-  { role: "Technician", description: "Handle assigned issues and log maintenance.", members: 2, permissions: ["Update issues", "Log maintenance"] },
-  { role: "Viewer", description: "Read-only access to assets and reports.", members: 1, permissions: ["View assets", "View reports"] },
-]
-
-export const currentUser = {
-  name: "Alex Morgan",
-  email: "alex@maintainiq.app",
-  role: "Admin" as Role,
-  phone: "+1 (555) 210-4488",
-  organization: "MaintainIQ Facilities",
+export type MaintenanceRecord = {
+  id: string
+  asset: string
+  type: "Preventive" | "Corrective" | "Inspection"
+  technician: string
+  scheduled: string
+  status: "Scheduled" | "In Progress" | "Completed"
 }
+
+export const maintenance: MaintenanceRecord[] = [
+  { id: "MNT-2051", asset: "HVAC Unit A", type: "Preventive", technician: "Mia Torres", scheduled: "2026-07-18", status: "Scheduled" },
+  { id: "MNT-2050", asset: "Elevator 2", type: "Corrective", technician: "James Lee", scheduled: "2026-07-14", status: "In Progress" },
+  { id: "MNT-2049", asset: "Generator 1", type: "Inspection", technician: "Sara Khan", scheduled: "2026-07-10", status: "Scheduled" },
+  { id: "MNT-2048", asset: "Water Pump 3", type: "Preventive", technician: "Mia Torres", scheduled: "2026-06-28", status: "Completed" },
+  { id: "MNT-2047", asset: "Fire Panel", type: "Inspection", technician: "James Lee", scheduled: "2026-06-15", status: "Completed" },
+]
+
+export const roles: { role: Role; description: string; permissions: string[] }[] = [
+  { role: "Admin", description: "Full access to all settings, users, and data.", permissions: ["Manage users", "Manage roles", "Manage assets", "View reports"] },
+  { role: "Technician", description: "Handle assigned issues and log maintenance.", permissions: ["Update issues", "Log maintenance", "View assets"] },
+  { role: "User", description: "Report issues and view assets they own.", permissions: ["Report issues", "View assets"] },
+]
